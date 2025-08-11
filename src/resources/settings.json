@@ -1,0 +1,32 @@
+{
+  "islandWidth": 10,
+  "islandHeight": 10,
+  "animalEnergyConsumption": 0.1,
+  "plantGrowthRate": 0.1,
+  "animals": {
+    "Wolf": {
+      "weight": 50,
+      "maxOnCell": 30,
+      "speed": 3,
+      "foodForSatiety": 8
+    },
+    "Rabbit": {
+      "weight": 2,
+      "maxOnCell": 150,
+      "speed": 2,
+      "foodForSatiety": 0.45
+    },
+    "Duck": {
+      "weight": 1,
+      "maxOnCell": 200,
+      "speed": 4,
+      "foodForSatiety": 0.15
+    },
+    "Caterpillar": {
+      "weight": 0.01,
+      "maxOnCell": 1000,
+      "speed": 0,
+      "foodForSatiety": 0
+    }
+  }
+}
