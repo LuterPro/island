@@ -7,10 +7,7 @@ import settings.AnimalSettings;
 import settings.Settings;
 import statistics.Statistics;
 
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 public class Island {
     private final Location[][] locations;
@@ -60,9 +57,28 @@ public class Island {
     }
 
     public void startSimulation() {
+        ScheduledFuture<?> statsFuture = executor.scheduleAtFixedRate(() -> {
+            statistics.printStatistics();
+            if (statistics.shouldStopSimulation()) {
+                stopSimulation();
+            }
+        }, 0, 5, TimeUnit.SECONDS);
+
         executor.scheduleAtFixedRate(this::plantGrowthTask, 0, 1, TimeUnit.SECONDS);
         executor.scheduleAtFixedRate(this::animalLifeCycleTask, 0, 1, TimeUnit.SECONDS);
-        executor.scheduleAtFixedRate(statistics::printStatistics, 0, 5, TimeUnit.SECONDS);
+    }
+
+    public void stopSimulation() {
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(1, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+        System.exit(0);
     }
 
     private void plantGrowthTask() {

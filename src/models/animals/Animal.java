@@ -1,5 +1,7 @@
 package models.animals;
 
+import models.animals.herbivore.Herbivore;
+import models.animals.predators.Predator;
 import models.island.Location;
 import settings.Settings;
 
@@ -90,6 +92,14 @@ public abstract class Animal implements Runnable {
                 location.removeAnimal(this);
             }
         }
+    }
+
+    public boolean isPredator() {
+        return this instanceof Predator;
+    }
+
+    public boolean isHerbivore() {
+        return this instanceof Herbivore;
     }
 
     @Override
