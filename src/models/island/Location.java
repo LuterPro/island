@@ -8,18 +8,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Location {
     private static final Logger logger = LoggerFactory.getLogger(Location.class);
-
     private final int x;
     private final int y;
     private final List<Animal> animals;
     private final List<Plant> plants;
     private final Lock lock;
 
+    //Создаем локацию на острове
     public Location(int x, int y) {
         this.x = x;
         this.y = y;
@@ -29,6 +30,7 @@ public class Location {
         logger.debug("Created new location at ({}, {})", x, y);
     }
 
+    //Добавляем новое животное, если можно
     public boolean addAnimal(Animal animal) {
         lock.lock();
         try {
@@ -47,6 +49,7 @@ public class Location {
         }
     }
 
+    //Удаляем животное из локации
     public void removeAnimal(Animal animal) {
         lock.lock();
         try {
@@ -59,12 +62,11 @@ public class Location {
         }
     }
 
-    public boolean addPlant(Plant plant) {
+    public void addPlant(Plant plant) {
         lock.lock();
         try {
             plants.add(plant);
             logger.debug("Added plant to location ({}, {})", x, y);
-            return true;
         } finally {
             lock.unlock();
         }
@@ -96,13 +98,6 @@ public class Location {
             return new ArrayList<>(plants);
         } finally {
             lock.unlock();
-        }
-    }
-
-    public void setLocation(Location location) {
-        if (location == null) {
-            logger.warn("Attempt to set null location");
-            return;
         }
     }
 }

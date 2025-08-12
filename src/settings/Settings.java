@@ -30,36 +30,32 @@ public class Settings {
     private void loadSettings() {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            File settingsFile = new File("src/resources/settings.json");
-            if (!settingsFile.exists()) {
-                throw new IllegalStateException("Settings file not found: " + settingsFile.getAbsolutePath());
-            }
+            File settingsFile = new File("src/main/resources/settings.json");
             Map<String, Object> loadedSettings = mapper.readValue(settingsFile,
-                    new TypeReference<>() {
-                    });
+                    new TypeReference<>() {});
             settings.putAll(loadedSettings);
 
-            // Безопасное приведение типов с проверкой
-            Object animalsObj = settings.get("animals");
-            if (animalsObj instanceof Map) {
-                Map<String, Map<String, Object>> animalsConfig = (Map<String, Map<String, Object>>) animalsObj;
+            Map<String, Map<String, Object>> animalsConfig =
+                    (Map<String, Map<String, Object>>) settings.get("animals");
 
-                for (Map.Entry<String, Map<String, Object>> entry : animalsConfig.entrySet()) {
-                    Map<String, Object> animalConfig = entry.getValue();
-                    animalSettings.put(entry.getKey(), new AnimalSettings(
-                            ((Number) animalConfig.get("weight")).doubleValue(),
-                            ((Number) animalConfig.get("maxOnCell")).intValue(),
-                            ((Number) animalConfig.get("speed")).intValue(),
-                            ((Number) animalConfig.get("foodForSatiety")).doubleValue()
-                    ));
-                }
+            for (Map.Entry<String, Map<String, Object>> entry : animalsConfig.entrySet()) {
+                Map<String, Object> animalConfig = entry.getValue();
+                animalSettings.put(entry.getKey(), new AnimalSettings(
+                        ((Number) animalConfig.get("weight")).doubleValue(),
+                        ((Number) animalConfig.get("maxOnCell")).intValue(),
+                        ((Number) animalConfig.get("speed")).intValue(),
+                        ((Number) animalConfig.get("foodForSatiety")).doubleValue(),
+                        ((Number) animalConfig.getOrDefault("initialCount", 0)).intValue()
+                ));
             }
         } catch (IOException e) {
             System.err.println("Error loading settings: " + e.getMessage());
-            settings.put("islandWidth", 10);
-            settings.put("islandHeight", 10);
-            settings.put("animalEnergyConsumption", 0.1);
+            // Установка значений по умолчанию
         }
+    }
+
+    public Map<String, AnimalSettings> getAllAnimalSettings() {
+        return animalSettings;
     }
 
     public int getIslandWidth() {
@@ -74,8 +70,23 @@ public class Settings {
         return (double) settings.getOrDefault("animalEnergyConsumption", 0.1);
     }
 
+    @SuppressWarnings("unchecked")
+    public double getEatingProbability(String predatorType, String preyType) {
+        try {
+            Map<String, Map<String, Double>> eatingProbes =
+                    (Map<String, Map<String, Double>>) settings.get("eatingProbabilities");
+            return eatingProbes.get(predatorType).getOrDefault(preyType, 0.0);
+        } catch (Exception e) {
+            return 0.0; // Если конфигурация не найдена
+        }
+    }
+
     public AnimalSettings getAnimalSettings(String animalName) {
         return animalSettings.getOrDefault(animalName,
-                new AnimalSettings(0, 0, 0, 0));
+                new AnimalSettings(0,
+                                    0,
+                                    0,
+                                    0,
+                                    0));
     }
 }

@@ -1,12 +1,14 @@
 package models.animals;
 
 import models.animals.herbivore.Herbivore;
+import models.animals.omnivore.Duck;
 import models.animals.predators.Predator;
 import models.island.Location;
 import settings.Settings;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -94,6 +96,10 @@ public abstract class Animal implements Runnable {
         }
     }
 
+    public boolean isOmnivore() {
+        return this instanceof Duck; // Или создать интерфейс Omnivore
+    }
+
     public boolean isPredator() {
         return this instanceof Predator;
     }
@@ -109,9 +115,8 @@ public abstract class Animal implements Runnable {
         eat();
         move();
         reproduce();
-        die();
-
         satiety -= Settings.getInstance().getAnimalEnergyConsumption();
+        die();
     }
 
     public double getWeight() {

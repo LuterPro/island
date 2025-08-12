@@ -2,6 +2,7 @@ package models.animals.predators;
 
 import models.animals.Animal;
 import models.island.Location;
+import settings.Settings;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -26,7 +27,11 @@ public abstract class Predator extends Animal {
 
         if (!potentialPrey.isEmpty()) {
             Animal prey = potentialPrey.get(ThreadLocalRandom.current().nextInt(potentialPrey.size()));
-            double probability = getPreyProbability(prey.getClass());
+            String predatorType = this.getClass().getSimpleName();
+            String preyType = prey.getClass().getSimpleName();
+
+            double probability = Settings.getInstance()
+                    .getEatingProbability(predatorType, preyType);
 
             if (ThreadLocalRandom.current().nextDouble() < probability) {
                 double eaten = Math.min(prey.getWeight(), getFoodForSatiety() - getSatiety());

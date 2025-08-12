@@ -84,7 +84,11 @@ public class Island {
     private void plantGrowthTask() {
         for (Location[] row : locations) {
             for (Location location : row) {
-                location.getPlants().forEach(Plant::grow);
+                location.getPlants().forEach(Plant::grow); // Рост существующих растений
+                // Добавление новых растений (можно добавить здесь)
+                if (ThreadLocalRandom.current().nextDouble() < 0.3) { // 30% вероятность
+                    location.addPlant(new Plant(1.0)); // Создание нового растения
+                }
             }
         }
     }
