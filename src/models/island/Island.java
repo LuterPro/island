@@ -1,19 +1,26 @@
 package models.island;
 
-import models.animals.herbivore.Rabbit;
-import models.animals.predators.Wolf;
+import models.factorys.AnimalFactory;
 import models.plants.Plant;
-import settings.AnimalSettings;
-import settings.Settings;
 import statistics.Statistics;
 
 import java.util.concurrent.*;
 
+import static models.animals.Animal.logger;
+
+/**
+ * Класс для создания острова
+ */
 public class Island {
     private final Location[][] locations;
     private final ScheduledExecutorService executor;
     private final Statistics statistics;
 
+    /**
+     * Конструктор
+     * width - ширина острова
+     * height - высота острова
+     */
     public Island(int width, int height) {
         locations = new Location[width][height];
         executor = Executors.newScheduledThreadPool(4);
@@ -23,32 +30,32 @@ public class Island {
         initializeEntities();
     }
 
+    /**
+     * Инициализация локаций острова
+     */
     private void initializeLocations() {
         for (int x = 0; x < locations.length; x++) {
             for (int y = 0; y < locations[x].length; y++) {
-                locations[x][y] = new Location(x, y);
+                locations[x][y] = new Location(this, x, y);
             }
         }
     }
 
+    /**
+     * Инициализация животных и растений на острове
+     */
     private void initializeEntities() {
-        Settings settings = Settings.getInstance();
-        // Пример инициализации кроликов
-        AnimalSettings rabbitSettings = settings.getAnimalSettings("Rabbit");
-        for (int i = 0; i < 50; i++) {
-            Rabbit rabbit = new Rabbit(rabbitSettings);
-            Location randomLoc = locations[ThreadLocalRandom.current().nextInt(locations.length)]
-                    [ThreadLocalRandom.current().nextInt(locations[0].length)];
-            randomLoc.addAnimal(rabbit);
+        try {
+            AnimalFactory.initializeAnimals(this);
+        } catch (Exception e) {
+            logger.error("Ошибка добавления животного", e);
         }
-
-        // Пример инициализации волков
-        AnimalSettings wolfSettings = settings.getAnimalSettings("Wolf");
-        for (int i = 0; i < 10; i++) {
-            Wolf wolf = new Wolf(wolfSettings);
-            Location randomLoc = locations[ThreadLocalRandom.current().nextInt(locations.length)]
-                    [ThreadLocalRandom.current().nextInt(locations[0].length)];
-            randomLoc.addAnimal(wolf);
+        for (Location[] row : locations) {
+            for (Location location : row) {
+                if (ThreadLocalRandom.current().nextDouble() < 0.7) {
+                    location.addPlant(new Plant(1.0));
+                }
+            }
         }
     }
 
@@ -56,8 +63,11 @@ public class Island {
         return locations;
     }
 
+    /**
+     * Запуск симуляции
+     */
     public void startSimulation() {
-        ScheduledFuture<?> statsFuture = executor.scheduleAtFixedRate(() -> {
+        executor.scheduleAtFixedRate(() -> {
             statistics.printStatistics();
             if (statistics.shouldStopSimulation()) {
                 stopSimulation();
@@ -68,6 +78,9 @@ public class Island {
         executor.scheduleAtFixedRate(this::animalLifeCycleTask, 0, 1, TimeUnit.SECONDS);
     }
 
+    /**
+     * Остановка симуляции
+     */
     public void stopSimulation() {
         executor.shutdown();
         try {
@@ -80,12 +93,13 @@ public class Island {
         }
         System.exit(0);
     }
-
+    /**
+     * Рост растений
+     */
     private void plantGrowthTask() {
         for (Location[] row : locations) {
             for (Location location : row) {
                 location.getPlants().forEach(Plant::grow); // Рост существующих растений
-                // Добавление новых растений (можно добавить здесь)
                 if (ThreadLocalRandom.current().nextDouble() < 0.3) { // 30% вероятность
                     location.addPlant(new Plant(1.0)); // Создание нового растения
                 }
@@ -93,6 +107,9 @@ public class Island {
         }
     }
 
+    /**
+     * Задача жизненного цикла животных
+     */
     private void animalLifeCycleTask() {
         for (Location[] row : locations) {
             for (Location location : row) {

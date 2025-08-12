@@ -13,11 +13,16 @@ import settings.Settings;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static models.animals.Animal.logger;
+
 public class AnimalFactory {
     public static void initializeAnimals(Island island) {
         Settings settings = Settings.getInstance();
         Location[][] locations = island.getLocations();
 
+        if (settings.getAllAnimalSettings().isEmpty()) {
+            logger.error("Не найдена конфигурация животных");
+        }
         for (Map.Entry<String, AnimalSettings> entry :
                 settings.getAllAnimalSettings().entrySet()) {
 
@@ -32,7 +37,7 @@ public class AnimalFactory {
         }
     }
 
-    private static Animal createAnimal(String type, AnimalSettings settings) {
+    public static Animal createAnimal(String type, AnimalSettings settings) {
         return switch (type) {
             case "Wolf" -> new Wolf(settings);
             case "Rabbit" -> new Rabbit(settings);

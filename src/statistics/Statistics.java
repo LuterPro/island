@@ -7,13 +7,14 @@ import models.island.Location;
 import java.util.HashMap;
 import java.util.Map;
 
-public class Statistics {
-    private final Island island;
+/**
+ * Сбор статистики
+ */
+public record Statistics(Island island) {
 
-    public Statistics(Island island) {
-        this.island = island;
-    }
-
+    /**
+     * Вывод статистики
+     */
     public void printStatistics() {
         int totalAnimals = 0;
         int totalPlants = 0;
@@ -31,33 +32,38 @@ public class Statistics {
             }
         }
 
-        System.out.println("\n=== Island Statistics ===");
-        System.out.println("Total animals: " + totalAnimals);
-        System.out.println("Total plants: " + totalPlants);
+        System.out.println("\n=== Статистика ===");
+        System.out.println("Всего животных: " + totalAnimals);
+        System.out.println("Всего растений: " + totalPlants);
 
-        System.out.println("\nAnimals by type:");
+        System.out.println("\nЖивотные по типу:");
         animalsByType.forEach((type, count) ->
                 System.out.println(type + ": " + count));
     }
 
+    /**
+     * Условия остановки симуляции
+     */
     public boolean shouldStopSimulation() {
         Map<String, Integer> animalsByType = getAnimalsByType();
 
         // 1. Все животные умерли
         if (animalsByType.isEmpty()) {
-            System.out.println("Simulation stopped: All animals died");
+            System.out.println("Финал: все животные погибли");
             return true;
         }
 
         // 2. Остались только хищники
-        if (onlyPredatorsLeft(animalsByType)) {
-            System.out.println("Simulation stopped: Only predators left");
+        if (onlyPredatorsLeft(animalsByType) &&
+                animalsByType.values().stream().mapToInt(i->i).sum() > 1) {
+            System.out.println("Финал: остались только хищники");
             return true;
         }
 
         // 3. Остались только травоядные
-        if (onlyHerbivoresLeft(animalsByType)) {
-            System.out.println("Simulation stopped: Only herbivores left");
+        if (onlyHerbivoresLeft(animalsByType) &&
+                animalsByType.values().stream().mapToInt(i->i).sum() > 1) {
+            System.out.println("Финал: остались только травоядные");
             return true;
         }
 

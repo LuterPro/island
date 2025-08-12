@@ -8,6 +8,9 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Настройки симуляции
+ */
 public class Settings {
     private static Settings instance;
     private final Map<String, Object> settings;
@@ -19,6 +22,9 @@ public class Settings {
         loadSettings();
     }
 
+    /**
+     * Поучаем настройки
+     */
     public static synchronized Settings getInstance() {
         if (instance == null) {
             instance = new Settings();
@@ -26,11 +32,14 @@ public class Settings {
         return instance;
     }
 
+    /**
+     * Загрузка настроек из JSON файла
+     */
     @SuppressWarnings("unchecked")
     private void loadSettings() {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            File settingsFile = new File("src/main/resources/settings.json");
+            File settingsFile = new File("src/resources/settings.json");
             Map<String, Object> loadedSettings = mapper.readValue(settingsFile,
                     new TypeReference<>() {});
             settings.putAll(loadedSettings);
@@ -50,7 +59,6 @@ public class Settings {
             }
         } catch (IOException e) {
             System.err.println("Error loading settings: " + e.getMessage());
-            // Установка значений по умолчанию
         }
     }
 
@@ -81,12 +89,8 @@ public class Settings {
         }
     }
 
-    public AnimalSettings getAnimalSettings(String animalName) {
-        return animalSettings.getOrDefault(animalName,
-                new AnimalSettings(0,
-                                    0,
-                                    0,
-                                    0,
-                                    0));
+    public AnimalSettings getAnimalSettings(String animalType) {
+        Map<String, AnimalSettings> allSettings = getAllAnimalSettings();
+        return allSettings.get(animalType);
     }
 }

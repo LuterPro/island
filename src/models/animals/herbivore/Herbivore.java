@@ -21,13 +21,16 @@ public abstract class Herbivore extends Animal {
         if (currentLocation == null) return;
 
         List<Plant> plants = currentLocation.getPlants();
-
         if (!plants.isEmpty()) {
             Plant plant = plants.get(ThreadLocalRandom.current().nextInt(plants.size()));
             double eaten = Math.min(plant.getWeight(), getFoodForSatiety() - getSatiety());
 
             plant.setWeight(plant.getWeight() - eaten);
             setSatiety(getSatiety() + eaten);
+
+            if (plant.getWeight() <= 0) {
+                currentLocation.removePlant(plant);
+            }
         }
     }
 }

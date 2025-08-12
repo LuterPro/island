@@ -14,20 +14,34 @@ import org.slf4j.LoggerFactory;
 
 public class Location {
     private static final Logger logger = LoggerFactory.getLogger(Location.class);
+    private Island island;
     private final int x;
     private final int y;
     private final List<Animal> animals;
     private final List<Plant> plants;
     private final Lock lock;
 
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
     //Создаем локацию на острове
-    public Location(int x, int y) {
+    public Location(Island island, int x, int y) {
+        this.island = island;
         this.x = x;
         this.y = y;
         this.animals = new ArrayList<>();
         this.plants = new ArrayList<>();
         this.lock = new ReentrantLock();
-        logger.debug("Created new location at ({}, {})", x, y);
+//        logger.debug("Создана локация ({}, {})", x, y);
+    }
+
+    public Island getIsland() {
+        return island;
     }
 
     //Добавляем новое животное, если можно
@@ -37,11 +51,11 @@ public class Location {
             if (animals.size() < animal.getMaxOnCell()) {
                 animals.add(animal);
                 animal.setLocation(this);
-                logger.debug("Added {} to location ({}, {})",
-                        animal.getClass().getSimpleName(), x, y);
+//                logger.debug("{} добавлен в локацию ({}, {})",
+//                        animal.getClass().getSimpleName(), x, y);
                 return true;
             }
-            logger.debug("Failed to add {} to location ({}, {}): max capacity reached",
+            logger.debug("Не удалось добавить {} в локацию ({}, {}): достигнуто максимальное количество",
                     animal.getClass().getSimpleName(), x, y);
             return false;
         } finally {
@@ -54,8 +68,8 @@ public class Location {
         lock.lock();
         try {
             if (animals.remove(animal)) {
-                logger.debug("Removed {} from location ({}, {})",
-                        animal.getClass().getSimpleName(), x, y);
+//                logger.debug("{} удален из локации ({}, {})",
+//                        animal.getClass().getSimpleName(), x, y);
             }
         } finally {
             lock.unlock();
@@ -66,7 +80,7 @@ public class Location {
         lock.lock();
         try {
             plants.add(plant);
-            logger.debug("Added plant to location ({}, {})", x, y);
+//            logger.debug("Растение выросло в локации ({}, {})", x, y);
         } finally {
             lock.unlock();
         }
@@ -76,7 +90,7 @@ public class Location {
         lock.lock();
         try {
             if (plants.remove(plant)) {
-                logger.debug("Removed plant from location ({}, {})", x, y);
+                logger.debug("Растение погибло в локации ({}, {})", x, y);
             }
         } finally {
             lock.unlock();

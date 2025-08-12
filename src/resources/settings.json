@@ -1,16 +1,16 @@
 {
   "islandWidth": 10,
   "islandHeight": 10,
-  "animalEnergyConsumption": 0.1,
+  "animalEnergyConsumption": 0.2,
   "plantGrowthRate": 0.1,
 
   "eatingProbabilities": {
     "Wolf": {
       "Rabbit": 0.6,
-      "Duck": 0.3
+      "Duck": 0.5
     },
     "Duck": {
-      "Caterpillar": 0.7
+      "Caterpillar": 0.9
     }
   },
   "animals": {
@@ -19,17 +19,17 @@
       "maxOnCell": 30,
       "speed": 3,
       "foodForSatiety": 8,
-      "initialCount": 20
+      "initialCount": 2
     },
     "Rabbit": {
-      "weight": 2,
+      "weight": 5,
       "maxOnCell": 150,
       "speed": 2,
       "foodForSatiety": 0.45,
-      "initialCount": 30
+      "initialCount": 40
     },
     "Duck": {
-      "weight": 1,
+      "weight": 3,
       "maxOnCell": 200,
       "speed": 4,
       "foodForSatiety": 0.15,
@@ -39,7 +39,7 @@
       "weight": 0.01,
       "maxOnCell": 1000,
       "speed": 0,
-      "foodForSatiety": 0,
+      "foodForSatiety": 0.01,
       "initialCount": 100
     }
   }
